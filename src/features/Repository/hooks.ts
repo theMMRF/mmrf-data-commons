@@ -34,10 +34,12 @@ import { mergeFilterWithPrefix } from '@/core/utils';
 
 export const useGetFacetValuesQuery = (
   args: CohortCentricAggsQueryRequest,
+  options: { skip?: boolean } = {},
 ): FacetQueryResponse => {
-
-
-  const { data, isSuccess, isFetching, isError } = useGetCohortCentricAggsQuery(args);
+  const { data, isSuccess, isFetching, isError } = useGetCohortCentricAggsQuery(
+    args,
+    options,
+  );
 
   return {
     data: data ?? {},

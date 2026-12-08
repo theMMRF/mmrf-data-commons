@@ -50,5 +50,7 @@ jobs:
         run: NODE_OPTIONS=--no-experimental-strip-types npm run test:diagnosis-age
       - name: Run file view regression tests
         run: NODE_OPTIONS=--no-experimental-strip-types npm run test:file-view
+      - name: Run repository facet tests
+        run: NODE_OPTIONS=--no-experimental-strip-types npm run test:repository-facets
       - name: Run analytics environment regression tests
         run: NODE_OPTIONS=--no-experimental-strip-types npm run test:analytics

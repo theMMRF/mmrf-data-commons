@@ -47,6 +47,7 @@ import {
 import { useGetFacetValuesQuery } from './hooks';
 import { StylingOverride} from '@/features/types/styling';
 import { COHORT_FILTER_INDEX } from '@/core';
+import { splitFacetFields, withoutFields } from './optionalFacets';
 
 
 export interface TabConfig {
@@ -59,6 +60,8 @@ export interface TabConfig {
 
 export interface TabsConfig {
   readonly tabs: ReadonlyArray<TabConfig>;
+  // Facets hidden when the file index doesn't have them yet (see optionalFacets.ts).
+  readonly optionalFields?: ReadonlyArray<string>;
 }
 
 interface FileFacetPanelProps {
@@ -104,9 +107,13 @@ export const FileFacetPanel = ({
 
   const cohortFilterGQL = convertFilterSetToGqlFilter(cohortFilter)
 
-  const fields = useMemo(
-    () => getAllFieldsFromFilterConfigs(filters?.tabs ?? []),
-    [filters?.tabs],
+  const { requiredFields, optionalFields } = useMemo(
+    () =>
+      splitFacetFields(
+        getAllFieldsFromFilterConfigs(filters?.tabs ?? []),
+        filters?.optionalFields,
+      ),
+    [filters?.tabs, filters?.optionalFields],
   );
 
   const [accessLevel, setAccessLevel] = useState<Accessibility>(
@@ -131,22 +138,62 @@ export const FileFacetPanel = ({
 
 
   const {
-    data: facetData,
-    isSuccess: isFacetsQuerySuccess,
-    isFetching: isFacetsQueryFetching,
+    data: requiredFacetData,
+    isSuccess: isRequiredFacetsSuccess,
+    isFetching: isRequiredFacetsFetching,
     isError: isFacetsQueryError,
   } = useGetFacetValuesQuery({
     cohortFilter: cohortFilterGQL,
     type: index,
-    fields: fields,
+    fields: requiredFields,
     filter: repositoryFilters,
     caseIdsFilterPath: "cases.case_id",
     indexPrefix: indexPrefix,
   });
 
-  // Set the facet definitions based on the data only the first time the data is loaded
+  // Optional facets get their own query so a field missing from the index
+  // only hides that facet instead of failing the whole panel.
+  const hasOptionalFields = optionalFields.length > 0;
+  const {
+    data: optionalFacetData,
+    isSuccess: isOptionalFacetsSuccess,
+    isFetching: isOptionalFacetsFetching,
+    isError: isOptionalFacetsError,
+  } = useGetFacetValuesQuery(
+    {
+      cohortFilter: cohortFilterGQL,
+      type: index,
+      fields: [...optionalFields],
+      filter: repositoryFilters,
+      caseIdsFilterPath: "cases.case_id",
+      indexPrefix: indexPrefix,
+    },
+    { skip: !hasOptionalFields },
+  );
+
+  const isOptionalFacetsSettled =
+    !hasOptionalFields || isOptionalFacetsSuccess || isOptionalFacetsError;
+  const isFacetsQuerySuccess = isRequiredFacetsSuccess && isOptionalFacetsSettled;
+  const isFacetsQueryFetching =
+    isRequiredFacetsFetching || (hasOptionalFields && isOptionalFacetsFetching);
+  const facetData = useDeepCompareMemo(
+    () =>
+      isOptionalFacetsError
+        ? requiredFacetData
+        : { ...optionalFacetData, ...requiredFacetData },
+    [requiredFacetData, optionalFacetData, isOptionalFacetsError],
+  );
+
+  // Set the facet definitions based on the data only the first time the data is
+  // loaded, or again when an optional facet first returns data.
   useDeepCompareEffect(() => {
-    if (isFacetsQuerySuccess && Object.keys(facetDefinitions).length === 0) {
+    const optionalArrived = optionalFields.some(
+      (field) => facetData?.[field] && !(field in facetDefinitions),
+    );
+    if (
+      isFacetsQuerySuccess &&
+      (Object.keys(facetDefinitions).length === 0 || optionalArrived)
+    ) {
       const configFacetDefs = filters?.tabs.reduce(
         (acc: Record<string, FacetDefinition>, tab: any) => {
           return { ...tab.fieldsConfig, ...acc };
@@ -161,7 +208,19 @@ export const FileFacetPanel = ({
       );
       setFacetDefinitions(facetDefs);
     }
-  }, [isFacetsQuerySuccess, facetData, facetDefinitions, index, fieldMapping]);
+  }, [isFacetsQuerySuccess, facetData, facetDefinitions, index, fieldMapping, optionalFields]);
+
+  // Show an optional facet only once its query worked and it has a definition.
+  const visibleFilters = useMemo(
+    () =>
+      withoutFields(
+        filters,
+        optionalFields.filter(
+          (field) => isOptionalFacetsError || !(field in facetDefinitions),
+        ),
+      ),
+    [filters, optionalFields, isOptionalFacetsError, facetDefinitions],
+  );
 
   const getEnumFacetData = useDeepCompareCallback(
     (field: string) => {
@@ -217,7 +276,7 @@ export const FileFacetPanel = ({
 
   return (
     <DropdownPanel<'enum'>
-      filters={filters}
+      filters={visibleFilters}
       facetDefinitions={facetDefinitions}
       facetDataHooks={facetDataHooks}
       showAccessLevel={false}
