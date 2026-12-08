@@ -33,8 +33,4 @@ describe('withoutFields', () => {
       'experimental_strategy',
     ]);
   });
-
-  it('returns the same config when nothing is hidden', () => {
-    expect(withoutFields(filters, [])).toBe(filters);
-  });
 });

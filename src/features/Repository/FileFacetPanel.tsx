@@ -184,9 +184,16 @@ export const FileFacetPanel = ({
     [requiredFacetData, optionalFacetData, isOptionalFacetsError],
   );
 
-  // Set the facet definitions based on the data only the first time the data is loaded
+  // Set the facet definitions based on the data only the first time the data is
+  // loaded, or again when an optional facet first returns data.
   useDeepCompareEffect(() => {
-    if (isFacetsQuerySuccess && Object.keys(facetDefinitions).length === 0) {
+    const optionalArrived = optionalFields.some(
+      (field) => facetData?.[field] && !(field in facetDefinitions),
+    );
+    if (
+      isFacetsQuerySuccess &&
+      (Object.keys(facetDefinitions).length === 0 || optionalArrived)
+    ) {
       const configFacetDefs = filters?.tabs.reduce(
         (acc: Record<string, FacetDefinition>, tab: any) => {
           return { ...tab.fieldsConfig, ...acc };
@@ -201,7 +208,7 @@ export const FileFacetPanel = ({
       );
       setFacetDefinitions(facetDefs);
     }
-  }, [isFacetsQuerySuccess, facetData, facetDefinitions, index, fieldMapping]);
+  }, [isFacetsQuerySuccess, facetData, facetDefinitions, index, fieldMapping, optionalFields]);
 
   // Show an optional facet only once its query worked and it has a definition.
   const visibleFilters = useMemo(
