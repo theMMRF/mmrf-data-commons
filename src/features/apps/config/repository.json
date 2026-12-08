@@ -13,6 +13,9 @@
           "downstream_analyses.workflow_type"
         ]
       }
+    ],
+    "optionalFields": [
+      "cases.samples.disease_stage"
     ]
   },
   "buttons": [
