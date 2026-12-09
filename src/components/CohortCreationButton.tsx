@@ -9,7 +9,7 @@ import tw from "tailwind-styled-components";
 import { FaPlus as PlusIcon  } from 'react-icons/fa';
 
 import { MAX_CASES, useLazyGetCohortCentricQuery } from '@/core';
-import { openModalWithCohortFilterRepresentation } from '@/features/cases/CasesCohortButton/CasesCohortButton';
+import { openSaveCohortModal } from '@/features/cases/CasesCohortButton/CasesCohortButton';
 
 interface CohortCreationStyledButtonProps extends ButtonProps {
   $fullWidth?: boolean;
@@ -49,20 +49,6 @@ export const IconWrapperTW = tw.span`
   p-1
 `;
 
-const updateFilters = (caseIds: string[]) => {
-  const cohortFilters: FilterSet = {
-    mode: 'and',
-    root: {
-      case_id: {
-        operator: 'in',
-        field: 'case_id',
-        operands: Array.from(caseIds ?? []),
-      },
-    },
-  };
-  openModalWithCohortFilterRepresentation(cohortFilters);
-};
-
 const COHORT_CASES_QUERY = `query Case_case($filter: JSON) {
   CaseCentric_case_centric(filter: $filter, first:${MAX_CASES}) {
     case_id
@@ -73,8 +59,13 @@ const COHORT_CASES_QUERY = `query Case_case($filter: JSON) {
 interface CohortCreationButtonProps {
   readonly label: ReactNode;
   readonly numCases: number;
-  readonly filter: FilterSet;
-  readonly caseFilter: FilterSet;
+  readonly filter?: FilterSet;
+  readonly caseFilter?: FilterSet;
+  /**
+   * Exact case ids to save. When set, the cohort is built from these ids and
+   * `filter`/`caseFilter` are ignored.
+   */
+  readonly caseIds?: ReadonlyArray<string>;
   readonly filtersCallback?: () => Promise<FilterSet>;
   readonly createStaticCohort?: boolean;
 }
@@ -83,7 +74,9 @@ interface CohortCreationButtonProps {
  * Button to create a new cohort
  * @param label - the text label
  * @param numCases - the number of cases in the cohort
- * @param filters - the filters to use for the cohort
+ * @param filter - filter applied within the cohort to select the cases
+ * @param caseFilter - the cohort filter the cases are drawn from
+ * @param caseIds - exact case ids to save; takes precedence over the filters
  * @property filtersCallback - callback to create filters, used when filters are too complicated for FilterSet
  * @category Buttons
  */
@@ -91,7 +84,8 @@ const CohortCreationButton: React.FC<CohortCreationButtonProps> = ({
                                                                      label,
                                                                      numCases,
                                                                      filter,
-                                                                     caseFilter
+                                                                     caseFilter,
+                                                                     caseIds,
 }: CohortCreationButtonProps) => {
   const [loading, setLoading] = useState(false);
   const disabled = numCases === undefined || numCases === 0;
@@ -105,7 +99,7 @@ const CohortCreationButton: React.FC<CohortCreationButtonProps> = ({
   useEffect(() => {
     if (isSuccess) {
       const cases: Array<string> = data?.data?.CaseCentric_case_centric?.map((caseObj: { case_id: string }) => caseObj.case_id) ?? [] ;
-      updateFilters( cases);
+      openSaveCohortModal(cases);
       setLoading(false);
     }
     if (isError)
@@ -141,6 +135,11 @@ const CohortCreationButton: React.FC<CohortCreationButtonProps> = ({
           data-testid="button-save-filtered-cohort"
           onClick={async () => {
             if (loading) {
+              return;
+            }
+
+            if (caseIds) {
+              openSaveCohortModal(caseIds);
               return;
             }
 

@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Alert, LoadingOverlay, Paper, Tooltip } from "@mantine/core";
-import { EmptyFilterSet, FilterSet } from '@gen3/core';
+import { FilterSet } from '@gen3/core';
 import {
   buildCohortGqlOperator,
 } from "@/core/utils";
@@ -11,7 +11,7 @@ import makeIntersectionFilters from "./makeIntersectionFilters";
 import CohortCreationButton from "@/components/CohortCreationButton";
 import { SurvivalPlotTypes } from "../charts/SurvivalPlot/types";
 import { useDeepCompareEffect } from "use-deep-compare";
-import { EmptySurvivalPlot } from "@/core/features/survival/types";
+import { EmptySurvivalPlot, SurvivalElement } from "@/core/features/survival/types";
 import { useGetComparisonSurvivalPlotQuery } from '@/core/features/survival/survivalApiSlice';
 import { CASE_CENTRIC_INDEX } from '@/core';
 
@@ -58,6 +58,15 @@ export const makeSurvivalCaseFilters = (
     },
   ],
 });
+
+/**
+ * Case ids plotted in one survival curve. The compare endpoint already limits
+ * each curve to cases found in only one cohort that have survival data, so
+ * these are exactly the cases counted in the table.
+ */
+export const getSurvivalCurveCaseIds = (
+  curve?: SurvivalElement,
+): string[] => (curve?.donors ?? []).map((donor) => donor.id);
 
 const tooltipLabel = (
   <>
@@ -108,12 +117,16 @@ const SurvivalCard: React.FC<SurvivalCardProps> = ({
     setSurvivalPlotSelectable(data?.survivalData.length !== 0);
   }, [data, setSurvivalPlotSelectable]);
 
-  const cohort1Count = data?.survivalData[0]
-    ? data.survivalData[0].donors?.length
-    : 0;
-  const cohort2Count = data?.survivalData[1]
-    ? data.survivalData[1].donors?.length
-    : 0;
+  const cohort1CaseIds = useMemo(
+    () => getSurvivalCurveCaseIds(data?.survivalData[0]),
+    [data],
+  );
+  const cohort2CaseIds = useMemo(
+    () => getSurvivalCurveCaseIds(data?.survivalData[1]),
+    [data],
+  );
+  const cohort1Count = cohort1CaseIds.length;
+  const cohort2Count = cohort2CaseIds.length;
 
   const isLoading = isSetsloading || isFetching || isUninitialized;
 
@@ -182,9 +195,7 @@ const SurvivalCard: React.FC<SurvivalCardProps> = ({
                       <CohortCreationButton
                         numCases={cohort1Count}
                         label={cohort1Count.toLocaleString()}
-                        caseFilter={EmptyFilterSet}
-                        filter={EmptyFilterSet}
-                       // filtersCallback={generatePrimaryFilters} // TODO: add this back in when we have a way to create a case set from filters
+                        caseIds={cohort1CaseIds}
                       />
                     )}
                   </td>
@@ -200,9 +211,7 @@ const SurvivalCard: React.FC<SurvivalCardProps> = ({
                       <CohortCreationButton
                         numCases={cohort2Count}
                         label={cohort2Count.toLocaleString()}
-                        caseFilter={EmptyFilterSet}
-                        filter={EmptyFilterSet}
-                        //  filtersCallback={generateComparisonFilters} // TODO : add this back in when we have a way to create a case set from filters
+                        caseIds={cohort2CaseIds}
                       />
                     )}
                   </td>

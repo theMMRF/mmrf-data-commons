@@ -60,7 +60,7 @@ export const openModalWithCohortFilterRepresentation = (cohortFilters: FilterSet
   });
 }
 
-const openSaveCohortModal = (caseIds: ReadonlyArray<unknown>) => {
+export const openSaveCohortModal = (caseIds: ReadonlyArray<unknown>) => {
   const sanitizedCaseIds = sanitizeCaseIds(caseIds);
   const cohortFilters : FilterSet = {
     mode: 'and',
