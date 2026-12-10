@@ -262,7 +262,7 @@ export const FileView: React.FC<FileViewProps> = ({
           />
         }
       />
-      <div className={`${!isModal ? 'mt-6' : 'mt-4'} mx-4`}>
+      <div className={`${!isModal ? 'mt-6' : 'mt-4'} mx-4 mb-16`}>
         <div className="flex flex-col lg:flex-row gap-8 xl:gap-4">
           <div className="flex-1">
             <SummaryCard
