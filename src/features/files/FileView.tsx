@@ -9,7 +9,7 @@ import {
   formatDataForHorizontalTable,
   mapFileToCartItem,
 
-  shouldDisplayReferenceGenome,
+  referenceGenomeFor,
 } from './utils';
 import { HeaderTitle } from '@/components/tailwindComponents';
 import { SummaryCard } from '@/components/Summary/SummaryCard';
@@ -83,7 +83,8 @@ export const FileView: React.FC<FileViewProps> = ({
   const [fileToDownload, setFileToDownload] = useState(file);
   //const isFileInCart = fileInCart(currentCart, file.file_id);
   const isFileInCart = false;
-  const shouldDisplayRefGenome = shouldDisplayReferenceGenome(file);
+  const referenceGenome = referenceGenomeFor(file);
+  const shouldDisplayRefGenome = referenceGenome !== undefined;
   const leftAnalysisTableRef = useRef<HTMLTableElement>(null);
   const rightAnalysisTableRef = useRef<HTMLTableElement>(null);
   const leftBAMMetricsTableRef = useRef<HTMLTableElement>(null);
@@ -338,14 +339,20 @@ export const FileView: React.FC<FileViewProps> = ({
                 </div>
               </div>
 
-              {shouldDisplayRefGenome && (
+              {referenceGenome && (
                 <div className="flex-1">
                   <SummaryCard
                     customDataTestID="table-reference-genome-file-summary"
                     title="Reference Genome"
                     tableData={[
-                      { headerName: 'Genome Build', values: ['GRCh38.p0'] },
-                      { headerName: 'Genome Name', values: ['GRCh38.d1.vd1'] },
+                      {
+                        headerName: 'Genome Build',
+                        values: [referenceGenome.build],
+                      },
+                      {
+                        headerName: 'Genome Name',
+                        values: [referenceGenome.name],
+                      },
                     ]}
                   />
                 </div>
