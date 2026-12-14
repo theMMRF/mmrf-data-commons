@@ -85,6 +85,13 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+### Sign In Locally
+
+In local dev, the login page has a **Developer login** link at the bottom. Click
+it, upload a Gen3 API key file (`credentials.json`, created on the Profile page of
+the commons you're targeting), and click **Authorize**. You don't need to copy
+tokens or cookies from the hosted site.
+
 
 ## Docker
 
