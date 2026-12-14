@@ -185,3 +185,24 @@ export const shouldDisplayReferenceGenome = (file: GdcFile) => {
     !isIncluded('workflow_type', file?.analysis?.workflow_type as string)
   );
 };
+
+export interface ReferenceGenome {
+  readonly build: string;
+  readonly name: string;
+}
+
+// TGen aligned the CoMMpass genomes to GRCh38 with decoy, alt and HLA
+// contigs (GRCh38tgen_decoy_alts_hla.fa). Other projects don't record
+// their reference, so the panel stays hidden for them.
+export const COMMPASS_REFERENCE_GENOME: ReferenceGenome = {
+  build: 'GRCh38',
+  name: 'GRCh38tgen_decoy_alts_hla',
+};
+
+export const referenceGenomeFor = (
+  file: GdcFile,
+): ReferenceGenome | undefined =>
+  file.project_id?.startsWith('MMRF-COMMPASS') &&
+  shouldDisplayReferenceGenome(file)
+    ? COMMPASS_REFERENCE_GENOME
+    : undefined;
