@@ -131,6 +131,10 @@ interface Mds3Arg {
   host: string;
   filter0?: FilterSet;
   launchGdcCorrelation?: boolean;
+  nav?: { activeTab?: number; header_mode?: string };
+  state?: {
+    plots?: Array<{ chartType: string; [key: string]: any }>;
+  };
   opts: CorrelationArgOpts;
 }
 
@@ -169,6 +173,10 @@ function getCorrelationTrack(
     host: props.basepath || (basepath as string),
     launchGdcCorrelation: true,
     filter0,
+    nav: { activeTab: 0 },
+    state: {
+      plots: [{ chartType: 'dictionary' }]
+    },
     opts: {
       barchart: {
 				allow2selectSamples
