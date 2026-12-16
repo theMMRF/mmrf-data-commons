@@ -1,4 +1,5 @@
 import React from 'react';
+import { useRouter } from 'next/router';
 import { DemoUtil } from './DemoUtil';
 import { useIsDemoApp } from '@/hooks/useIsDemoApp';
 import {
@@ -7,9 +8,11 @@ import {
 } from '@gen3/frontend';
 import config from './config/tabbedCohortBuilder.json';
 import styles from './CohortBuilder.module.css';
+import SampleCollectionEventFacet from './SampleCollectionEventFacet';
 
 const CohortBuilderApp = () => {
   const isDemoMode = useIsDemoApp();
+  const { query } = useRouter();
   return (
     <>
       {isDemoMode ? (
@@ -45,6 +48,9 @@ const CohortBuilderApp = () => {
           <TabbedCohortBuilder
             {...(config as unknown as TabbedCohortBuilderConfiguration)}
           />
+          {query.tab === 'biospecimen' && (
+            <SampleCollectionEventFacet index={config.index} />
+          )}
         </div>
       )}
     </>
