@@ -7,10 +7,10 @@
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 #node version is reported in package.json in "engines.node"
-#nvm install 24.14.0
+#nvm install 24.18.1
 #rm -rf node_modules package-lock.json
 #npm install
-nvm use 24.14.0
+nvm use 24.18.1
 
 if [[ "$1" == "unlink" ]]; then
 	# to test the published client package before submitting a PR with an updated pp-client version
