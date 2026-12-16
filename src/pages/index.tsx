@@ -27,6 +27,14 @@ import { useDeepCompareEffect } from 'use-deep-compare';
 import { getCustomCohortButtons } from '@/features/cohort/getCustomCohortButtons';
 import { useProjectId } from '@/hooks/useAppFilters';
 import { formatGeneSymbol } from '@/utils/formatQueryExpressionValues';
+import {
+  useCollectionEventExpressionFilters,
+  useUpdateCollectionEventExpression,
+} from '@/features/apps/collectionEventExpression';
+import { COHORT_FILTER_INDEX } from '@/core/constants';
+
+const useUpdateQueryExpression = () =>
+  useUpdateCollectionEventExpression(COHORT_FILTER_INDEX);
 
 const PROD_HOSTNAME = 'virtuallab.themmrf.org';
 // Hold back these cards in production; keep dev and direct URL access available.
@@ -152,10 +160,14 @@ const Tools = ({
                 customActions={getCustomCohortButtons()}
               />
               <QueryExpression
-                index="case_centric"
+                index={COHORT_FILTER_INDEX}
                 showLogicalOperators
                 shouldShowSummary={handleQueryExpressionSummaryLogic}
-                hooks={{ useFormatFilters: () => formatGeneSymbol }}
+                hooks={{
+                  useFormatFilters: () => formatGeneSymbol,
+                  useGetFilters: useCollectionEventExpressionFilters,
+                  useUpdateFilters: useUpdateQueryExpression,
+                }}
               />
             </>
           ) : (
