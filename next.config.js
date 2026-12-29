@@ -65,6 +65,7 @@ const nextConfig = {
           source: '/guppy/:path*',
           destination: `${GEN3_TARGET}/guppy/:path*`,
         },
+        { source: '/index/index', destination: `${GEN3_TARGET}/index/index` },
         { source: '/mds/:path*', destination: `${GEN3_TARGET}/mds/:path*` },
         {
           source: '/ai-search/:path*',

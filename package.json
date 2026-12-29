@@ -25,7 +25,7 @@
     "test:metadata-auth": "node --test test/protein-paint-auth.test.cjs",
     "test:umap-release": "node --test test/umap-release.test.cjs",
     "test:navigation-auth": "node --test test/navigation-auth.test.cjs && jest --runInBand src/middleware-impl.unit.test.ts",
-    "test:file-view": "jest --runInBand src/features/files/utils.unit.test.ts",
+    "test:file-view": "jest --runInBand src/features/files/utils.unit.test.ts src/components/DownloadButtons/DownloadPresignedURL.unit.test.tsx src/features/cases/FilesTable/FilesTableContainer.unit.test.tsx",
     "test:repository-facets": "jest --runInBand src/features/Repository/optionalFacets.unit.test.ts",
     "test:cohort-save": "jest --runInBand src/components/CohortCreationButton.unit.test.tsx src/components/CohortCreationButton.survival.unit.test.tsx src/features/cohortComparison/SurvivalCard.unit.test.ts",
     "test:diagnosis-age": "jest --runInBand src/features/cohortComparison/FacetCard/utils.unit.test.ts src/core/features/cohortComparison/cohortFacetSlice.unit.test.ts src/features/cases/ClinicalSummary/DiagnosesTables.unit.test.tsx src/features/cDave/diagnosisAge.unit.test.ts",
