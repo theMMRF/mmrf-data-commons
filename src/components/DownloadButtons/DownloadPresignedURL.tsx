@@ -1,14 +1,16 @@
 import React from 'react';
 import { Button, Tooltip } from '@mantine/core';
+import { FiLock } from 'react-icons/fi';
 import { GEN3_FENCE_API } from '@gen3/core';
 import type { MMRFFile } from '@/core/features/files/filesSlice';
-import { useDownloadAccess } from './useDownloadAccess';
+import { DOWNLOAD_DENIED, useDownloadAccess } from './useDownloadAccess';
 
 export interface DownloadPresignedURLProps {
   file: Pick<MMRFFile, 'file_id'>;
   label: string;
   customDataTestID?: string;
   icon?: React.ReactNode;
+  onDarkHeader?: boolean;
 }
 
 const DownloadPresignedURL = ({
@@ -16,6 +18,7 @@ const DownloadPresignedURL = ({
   customDataTestID,
   label,
   icon,
+  onDarkHeader = false,
 }: DownloadPresignedURLProps) => {
   const reason = useDownloadAccess(file.file_id);
   const props = {
@@ -26,6 +29,7 @@ const DownloadPresignedURL = ({
   };
 
   if (reason) {
+    const locked = onDarkHeader && reason === DOWNLOAD_DENIED;
     return (
       <Tooltip
         label={reason}
@@ -37,7 +41,18 @@ const DownloadPresignedURL = ({
             {...props}
             disabled
             aria-description={reason}
-            style={{ pointerEvents: 'none' }}
+            leftSection={locked ? <FiLock size={15} aria-hidden /> : icon}
+            style={{
+              pointerEvents: 'none',
+              ...(onDarkHeader && {
+                backgroundColor: 'rgb(255 255 255 / 9.5%)',
+                border: '1px solid rgb(255 255 255 / 39%)',
+                color: 'rgb(255 255 255 / 80%)',
+                borderRadius: 5,
+                paddingInline: 15,
+                fontWeight: 500,
+              }),
+            }}
           >
             {label}
           </Button>

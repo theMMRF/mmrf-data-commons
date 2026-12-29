@@ -69,6 +69,28 @@ it('checks visible rows together and requires storage access on every file path'
   }
 });
 
+it('shows the lock only for denied downloads in the dark file header', async () => {
+  jest.spyOn(global, 'fetch').mockResolvedValue(Response.json({ records: [] }));
+  render(
+    <MantineProvider env="test">
+      <DownloadPresignedURL
+        file={{ file_id: 'dg.MMRF/restricted' }}
+        label="Download"
+        onDarkHeader
+      />
+      {button('row')}
+    </MantineProvider>,
+  );
+  const header = screen.getByRole('button', { name: 'Download' });
+  expect(header.querySelector('svg')).toBeNull();
+  await screen.findAllByRole('group', { name: /don't have permission/ });
+  expect(header).toBeDisabled();
+  expect(header.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  expect(
+    screen.getByRole('button', { name: 'row' }).querySelector('svg'),
+  ).toBeNull();
+});
+
 it('drops the old link on navigation and distinguishes a failed check from a denial', async () => {
   jest
     .spyOn(global, 'fetch')

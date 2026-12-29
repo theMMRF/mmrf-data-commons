@@ -55,6 +55,7 @@ const LeftSideElementForHeader: React.FC<LeftSideElementForHeaderProps> = ({
       )
       */}
       <DownloadPresignedURL
+        onDarkHeader
         customDataTestID="button-download-file-summary"
         label="Download"
         file={file}

@@ -66,6 +66,8 @@ function canDownload(record: FileRecord, grants: AuthzMapping) {
   );
 }
 
+export const DOWNLOAD_DENIED = "You don't have permission to download this file.";
+
 export function useDownloadAccess(id: string) {
   const {
     currentData: grants,
@@ -89,7 +91,7 @@ export function useDownloadAccess(id: string) {
   if (isFetching || !grants || result?.id !== id)
     return 'Checking download access…';
   if (!result.record || !canDownload(result.record, grants))
-    return "You don't have permission to download this file.";
+    return DOWNLOAD_DENIED;
   if (!result.record.urls?.length) return 'File unavailable.';
   return null;
 }
