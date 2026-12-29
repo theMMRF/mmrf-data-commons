@@ -1,39 +1,14 @@
 import React from 'react';
-import { Button } from '@mantine/core';
-import { GEN3_FENCE_API } from '@gen3/core';
-import { MMRFFile } from '@/core/features/files/filesSlice';
 import { DownloadIcon } from '@/utils/icons';
+import DownloadPresignedURL, {
+  type DownloadPresignedURLProps,
+} from './DownloadPresignedURL';
 
-interface DownloadPresignedURLProps {
-  file: MMRFFile;
-  label: string;
-  customDataTestID?: string;
-}
-
-const DownloadPresignedURLWithIcon = ({
-  file,
-  customDataTestID,
-  label,
-}: DownloadPresignedURLProps) => {
-  return (
-    <Button
-      test-id={customDataTestID}
-      component="a"
-      color="primary.4"
-      variant="outline"
-      leftSection={
-        <DownloadIcon
-          size={23}
-          aria-label="download"
-        />
-      }
-      href={`${GEN3_FENCE_API}/data/download/${
-        file.file_id ? encodeURIComponent(file.file_id as string) : ''
-      }?redirect=true&expires_in=9600`}
-    >
-      {label}
-    </Button>
-  );
-};
+const DownloadPresignedURLWithIcon = (props: DownloadPresignedURLProps) => (
+  <DownloadPresignedURL
+    {...props}
+    icon={<DownloadIcon size={23} aria-hidden />}
+  />
+);
 
 export default DownloadPresignedURLWithIcon;

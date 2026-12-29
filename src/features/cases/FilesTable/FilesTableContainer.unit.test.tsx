@@ -13,6 +13,9 @@ jest.mock('@/utils/index', () => ({
 }));
 jest.mock('../utils', () => ({ handleJSONDownload: jest.fn() }));
 jest.mock('@/components/Table/utils', () => ({ downloadTSV: jest.fn() }));
+jest.mock('@/components/DownloadButtons/useDownloadAccess', () => ({
+  useDownloadAccess: () => null,
+}));
 jest.mock('@gen3/core', () => ({ GEN3_FENCE_API: '/user' }));
 jest.mock('@/utils/icons', () => ({ DownloadIcon: () => null }));
 jest.mock('@mantine/core', () => ({

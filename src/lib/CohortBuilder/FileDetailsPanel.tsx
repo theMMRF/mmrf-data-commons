@@ -12,6 +12,7 @@ import {
   Button,
 } from '@mantine/core';
 import { useGeneralGQLQuery, GEN3_FENCE_API } from '@gen3/core';
+import { useDownloadAccess } from '@/components/DownloadButtons/useDownloadAccess';
 import {
   ErrorCard,
   type TableDetailsPanelProps,
@@ -60,6 +61,20 @@ const extractData = (
   return Array.isArray(data.data[index]) && data.data[index].length > 0
     ? data.data[index][0]
     : {};
+};
+
+const FileDownloadLink = ({ id }: { id: string }) => {
+  const reason = useDownloadAccess(id);
+  return reason ? (
+    <Text>{id} ({reason})</Text>
+  ) : (
+    <Anchor
+      href={`${GEN3_FENCE_API}/data/download/${encodeURIComponent(id)}?redirect=true`}
+      target="_blank"
+    >
+      {id}
+    </Anchor>
+  );
 };
 
 export const FileDetailsPanel = ({
@@ -116,14 +131,7 @@ export const FileDetailsPanel = ({
           render as text.
          */}
         {field === 'object_id' ? (
-          <Anchor
-            href={`${GEN3_FENCE_API}/data/download/${
-              value ? (value as string) : ''
-            }?redirect=true`}
-            target="_blank"
-          >
-            {value ? (value as string) : ''}
-          </Anchor>
+          <FileDownloadLink id={typeof value === 'string' ? value : ''} />
         ) : (
           <Text>{value ? (value as string) : ''}</Text>
         )}
